@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>To-Do List Completa</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(120deg, #74ebd5, #acb6e5);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .container {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      width: 350px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+
+    h2 {
+      text-align: center;
+    }
+
+    .input-area {
+      display: flex;
+      margin-bottom: 15px;
+    }
+
+    .input-area input {
+      flex: 1;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px 0 0 6px;
+    }
+
+    .input-area button {
+      padding: 10px;
+      border: none;
+      background: #007bff;
+      color: white;
+      border-radius: 0 6px 6px 0;
+      cursor: pointer;
+    }
+
+    .input-area button:hover {
+      background: #0056b3;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    li {
+      background: #f9f9f9;
+      margin-bottom: 8px;
+      padding: 10px;
+      border-radius: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .done {
+      text-decoration: line-through;
+      color: gray;
+    }
+
+    .buttons button {
+      margin-left: 5px;
+      border: none;
+      padding: 5px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .delete {
+      background: red;
+      color: white;
+    }
+
+    .edit {
+      background: orange;
+      color: white;
+    }
+
+    .filter {
+      margin-top: 10px;
+      text-align: center;
+    }
+
+    .filter button {
+      margin: 3px;
+      padding: 5px 10px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      background: #ddd;
+    }
+
+    .filter button:hover {
+      background: #bbb;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h2>Lista de Tarefas</h2>
+
+  <div class="input-area">
+    <input type="text" id="taskInput" placeholder="Digite uma tarefa...">
+    <button onclick="addTask()">Adicionar</button>
+  </div>
+
+  <ul id="taskList"></ul>
+
+  <div class="filter">
+    <button onclick="filterTasks('all')">Todas</button>
+    <button onclick="filterTasks('pending')">Pendentes</button>
+    <button onclick="filterTasks('done')">Concluídas</button>
+  </div>
+</div>
+
+<script>
+  let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+  // Salvar no navegador
+  function saveTasks() {
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+  }
+
+  // Renderizar lista
+  function renderTasks(filter = "all") {
+    const taskList = document.getElementById("taskList");
+    taskList.innerHTML = "";
+
+    tasks.forEach((task, index) => {
+      if (
+        filter === "pending" && task.done ||
+        filter === "done" && !task.done
+      ) return;
+
+      const li = document.createElement("li");
+
+      const span = document.createElement("span");
+      span.textContent = task.text;
+      if (task.done) span.classList.add("done");
+
+      // Marcar como concluída
+      span.onclick = () => {
+        tasks[index].done = !tasks[index].done;
+        saveTasks();
+        renderTasks();
+      };
+
+      const btns = document.createElement("div");
+      btns.className = "buttons";
+
+      // Botão editar
+      const editBtn = document.createElement("button");
+      editBtn.textContent = "Editar";
+      editBtn.className = "edit";
+      editBtn.onclick = () => editTask(index);
+
+      // Botão deletar
+      const delBtn = document.createElement("button");
+      delBtn.textContent = "X";
+      delBtn.className = "delete";
+      delBtn.onclick = () => {
+        tasks.splice(index, 1);
+        saveTasks();
+        renderTasks();
+      };
+
+      btns.appendChild(editBtn);
+      btns.appendChild(delBtn);
+
+      li.appendChild(span);
+      li.appendChild(btns);
+
+      taskList.appendChild(li);
+    });
+  }
+
+  // Adicionar tarefa
+  function addTask() {
+    const input = document.getElementById("taskInput");
+    const text = input.value.trim();
+
+    if (text === "") return;
+
+    tasks.push({ text: text, done: false });
+
+    input.value = "";
+    saveTasks();
+    renderTasks();
+  }
+
+  // Editar tarefa
+  function editTask(index) {
+    const newText = prompt("Editar tarefa:", tasks[index].text);
+    if (newText !== null && newText.trim() !== "") {
+      tasks[index].text = newText.trim();
+      saveTasks();
+      renderTasks();
+    }
+  }
+
+  // Filtrar tarefas
+  function filterTasks(type) {
+    renderTasks(type);
+  }
+
+  // ENTER para adicionar
+  document.getElementById("taskInput").addEventListener("keypress", function(e) {
+    if (e.key === "Enter") addTask();
+  });
+
+  // Carregar ao abrir
+  renderTasks();
+</script>
+
+</body>
+</html>
